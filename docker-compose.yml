@@ -1,0 +1,13 @@
+services:
+  jessica:
+    build: .
+    container_name: jessica
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "3000:3000"
+    volumes:
+      - jessica_auth:/app/auth_info
+
+volumes:
+  jessica_auth:
