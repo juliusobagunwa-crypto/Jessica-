@@ -1,23 +1,21 @@
 FROM node:20-alpine
 
+RUN apk add --no-cache git
+
 WORKDIR /app
 
-# Install dependencies first for better layer caching
 COPY package*.json ./
-RUN npm install --omit=dev && npm cache clean --force
+RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev; fi \
+    && npm cache clean --force
 
-# Copy source code
 COPY . .
 
-# Run as non-root user and make sure the session folder is writable
 RUN mkdir -p /app/auth_info && chown -R node:node /app
 USER node
 
-# Dashboard port
 ENV PORT=3000
 EXPOSE 3000
 
-# WhatsApp session data lives here (mount a volume to keep it)
 VOLUME ["/app/auth_info"]
 
 CMD ["node", "index.js"]
